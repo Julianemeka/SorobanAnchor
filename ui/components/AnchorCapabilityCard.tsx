@@ -946,6 +946,8 @@ export function AnchorCapabilityCard({
     setActiveTab("fees");
   };
 
+  const hasAssets = assets.length > 0;
+
   return (
     <div
       style={{
@@ -1088,36 +1090,97 @@ export function AnchorCapabilityCard({
         </div>
 
         {/* KYC summary strips at bottom of header */}
-        <div
-          style={{ display: "flex", gap: 6, marginTop: 16, flexWrap: "wrap" }}
-        >
-          {Array.from(new Set(assets.map((a) => a.kyc.level))).map((level) => (
-            <KYCBadge key={level} level={level} />
-          ))}
-          {Array.from(new Set(assets.flatMap((a) => a.networks ?? [])))
-            .slice(0, 4)
-            .map((n) => (
-              <span
-                key={n}
-                style={{
-                  fontFamily: "'Source Code Pro', monospace",
-                  fontSize: 9,
-                  fontWeight: 600,
-                  padding: "3px 8px",
-                  borderRadius: 20,
-                  background: "rgba(255,255,255,0.06)",
-                  color: "#94a3b8",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                }}
-              >
-                {n}
-              </span>
-            ))}
-        </div>
+        {hasAssets && (
+          <div
+            style={{ display: "flex", gap: 6, marginTop: 16, flexWrap: "wrap" }}
+          >
+            {Array.from(new Set(assets.map((a) => a.kyc.level))).map(
+              (level) => (
+                <KYCBadge key={level} level={level} />
+              ),
+            )}
+            {Array.from(new Set(assets.flatMap((a) => a.networks ?? [])))
+              .slice(0, 4)
+              .map((n) => (
+                <span
+                  key={n}
+                  style={{
+                    fontFamily: "'Source Code Pro', monospace",
+                    fontSize: 9,
+                    fontWeight: 600,
+                    padding: "3px 8px",
+                    borderRadius: 20,
+                    background: "rgba(255,255,255,0.06)",
+                    color: "#94a3b8",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                  }}
+                >
+                  {n}
+                </span>
+              ))}
+          </div>
+        )}
       </div>
 
+      {/* ── Empty state ── */}
+      {!hasAssets && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            padding: "40px 24px 44px",
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 14,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: `${accent}12`,
+              border: `1px solid ${accent}30`,
+              fontSize: 22,
+              color: accent,
+            }}
+          >
+            ⓘ
+          </div>
+          <div
+            style={{
+              fontFamily: "'Sora', sans-serif",
+              fontSize: 14,
+              fontWeight: 700,
+              color: "#1e293b",
+            }}
+          >
+            No capability metadata available
+          </div>
+          <div
+            style={{
+              fontFamily: "'Sora', sans-serif",
+              fontSize: 12,
+              color: "#64748b",
+              maxWidth: 300,
+              lineHeight: 1.6,
+            }}
+          >
+            This anchor has not published supported assets, fees, limits, or
+            KYC requirements yet. Check back later for updated capability
+            information.
+          </div>
+        </div>
+      )}
+
       {/* ── Asset selector strip (when not on assets tab) ── */}
-      {activeTab !== "assets" && (
+      {hasAssets && activeTab !== "assets" && (
         <div
           style={{
             padding: "10px 24px 0",
@@ -1163,13 +1226,14 @@ export function AnchorCapabilityCard({
       )}
 
       {/* ── Tabs ── */}
-      <div
-        style={{
-          display: "flex",
-          borderBottom: "1px solid #e2e8f0",
-          background: "#fafafa",
-        }}
-      >
+      {hasAssets && (
+        <div
+          style={{
+            display: "flex",
+            borderBottom: "1px solid #e2e8f0",
+            background: "#fafafa",
+          }}
+        >
         {TABS.map((tab) => (
           <button
             key={tab}
@@ -1205,36 +1269,39 @@ export function AnchorCapabilityCard({
               />
             )}
           </button>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* ── Tab Content ── */}
-      <div
-        style={{
-          padding: "20px 20px 22px",
-          minHeight: 280,
-          animation: "cap-fade-in 0.22s ease",
-        }}
-        key={activeTab + selectedAssetCode}
-      >
-        {activeTab === "assets" && (
-          <AssetsPanel
-            assets={assets}
-            accent={accent}
-            onSelect={handleAssetSelect}
-            selected={selectedAssetCode}
-          />
-        )}
-        {activeTab === "fees" && selectedAsset && (
-          <FeesPanel asset={selectedAsset} accent={accent} />
-        )}
-        {activeTab === "limits" && selectedAsset && (
-          <LimitsPanel asset={selectedAsset} accent={accent} />
-        )}
-        {activeTab === "kyc" && selectedAsset && (
-          <KYCPanel asset={selectedAsset} accent={accent} />
-        )}
-      </div>
+      {hasAssets && (
+        <div
+          style={{
+            padding: "20px 20px 22px",
+            minHeight: 280,
+            animation: "cap-fade-in 0.22s ease",
+          }}
+          key={activeTab + selectedAssetCode}
+        >
+          {activeTab === "assets" && (
+            <AssetsPanel
+              assets={assets}
+              accent={accent}
+              onSelect={handleAssetSelect}
+              selected={selectedAssetCode}
+            />
+          )}
+          {activeTab === "fees" && selectedAsset && (
+            <FeesPanel asset={selectedAsset} accent={accent} />
+          )}
+          {activeTab === "limits" && selectedAsset && (
+            <LimitsPanel asset={selectedAsset} accent={accent} />
+          )}
+          {activeTab === "kyc" && selectedAsset && (
+            <KYCPanel asset={selectedAsset} accent={accent} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

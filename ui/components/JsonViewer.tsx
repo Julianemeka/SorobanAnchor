@@ -694,6 +694,7 @@ export function JsonViewer({
 
   const rawHighlighted = useMemo(() => syntaxHighlightRaw(json, t), [json, t]);
   const lineCount = json.split("\n").length;
+  const hasNoMatches = search.trim().length > 0 && matchCount === 0;
 
   return (
     <div
@@ -944,20 +945,38 @@ export function JsonViewer({
         }}
       >
         {mode === "tree" ? (
-          <div style={{ minWidth: "100%", paddingBottom: 8, paddingTop: 4 }}>
-            <TreeNode
-              value={data}
-              depth={0}
-              isLast={true}
-              theme={t}
-              defaultExpandDepth={expandDepth}
-              search={search}
-              path="root"
-              expandedPaths={expandedPaths}
-              onToggle={togglePath}
-              lineRef={lineRef}
-            />
-          </div>
+          hasNoMatches ? (
+            <div
+              role="status"
+              aria-live="polite"
+              data-search-empty-state="true"
+              style={{
+                padding: "24px 16px",
+                textAlign: "center",
+                fontFamily: "monospace",
+                fontSize: 11,
+                color: t.muted,
+                letterSpacing: "0.04em",
+              }}
+            >
+              No matching keys or values for “{search}”
+            </div>
+          ) : (
+            <div style={{ minWidth: "100%", paddingBottom: 8, paddingTop: 4 }}>
+              <TreeNode
+                value={data}
+                depth={0}
+                isLast={true}
+                theme={t}
+                defaultExpandDepth={expandDepth}
+                search={search}
+                path="root"
+                expandedPaths={expandedPaths}
+                onToggle={togglePath}
+                lineRef={lineRef}
+              />
+            </div>
+          )
         ) : (
           <div style={{ display: "flex" }}>
             {/* Line numbers */}

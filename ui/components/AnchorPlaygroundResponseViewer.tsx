@@ -9,11 +9,36 @@ interface Props {
   onCopy: () => void;
 }
 
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    setReduced(mq.matches);
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
+
+  return reduced;
+}
+
 export function AnchorPlaygroundResponseViewer({ response, error, history, copied, onCopy }: Props) {
   const [tab, setTab] = React.useState<"response" | "history">("response");
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const isLoading = !response && !error;
 
   return (
     <div data-testid="response-viewer" style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+      <style>{`@keyframes skeleton-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.9; } } @media (prefers-reduced-motion: reduce) { [data-testid="response-skeleton"] > div { animation: none !important; opacity: 0.6; } }`}</style>
       {/* Tabs */}
       <div style={{ display: "flex", borderBottom: "1px solid #1e2d45", marginBottom: 12 }}>
         {(["response", "history"] as const).map(t => (
@@ -84,7 +109,32 @@ export function AnchorPlaygroundResponseViewer({ response, error, history, copie
           )}
 
           {/* Body */}
-          {response ? (
+          {isLoading ? (
+            <div
+              data-testid="response-skeleton"
+              role="status"
+              aria-live="polite"
+              aria-label="Loading response"
+              style={{ display: "flex", flexDirection: "column", gap: 6, padding: "12px 14px", borderRadius: 6, border: "1px solid #1e2d45", background: "rgba(0,0,0,0.4)" }}
+            >
+              {[80, 60, 90, 45].map((width, i) => (
+                <div
+                  key={i}
+                  style={{
+                    height: 10,
+                    width: `${width}%`,
+                    borderRadius: 4,
+                    background: "#1e2d45",
+                    opacity: prefersReducedMotion ? 0.6 : undefined,
+                    animation: prefersReducedMotion ? "none" : "skeleton-pulse 1.4s ease-in-out infinite",
+                  }}
+                />
+              ))}
+              <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
+                Loading response
+              </span>
+            </div>
+          ) : response ? (
             <pre
               data-testid="response-body"
               style={{

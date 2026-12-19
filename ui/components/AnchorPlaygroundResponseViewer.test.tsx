@@ -68,4 +68,28 @@ describe("AnchorPlaygroundResponseViewer", () => {
     expect(emptyState).toHaveTextContent(/no response/i);
     expect(container.firstChild).toMatchSnapshot();
   });
+
+  it("renders a non-animated skeleton placeholder when prefers-reduced-motion is reduce", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+
+    try {
+      render(<AnchorPlaygroundResponseViewer {...defaults} loading={true} />);
+      const skeleton = screen.getByTestId("response-skeleton");
+      expect(skeleton).toBeInTheDocument();
+      expect(skeleton).toHaveAttribute("data-reduced-motion", "true");
+      expect(skeleton).not.toHaveStyle({ animation: expect.anything() });
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 });
