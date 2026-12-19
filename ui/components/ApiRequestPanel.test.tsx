@@ -285,6 +285,64 @@ describe('ApiRequestPanel', () => {
       expect(container.querySelector('code')).toBeInTheDocument();
       expect(container.querySelector('pre')).toBeInTheDocument();
     });
+
+    it('provides accessible names and predictable keyboard focus order for copy controls', () => {
+      render(
+        <ApiRequestPanel
+          endpoint={mockEndpoint}
+          requestBody={{ test: 'data' }}
+          response={{ result: 'success' }}
+        />
+      );
+
+      const copyButtons = screen.getAllByRole('button');
+      expect(copyButtons.length).toBeGreaterThanOrEqual(4);
+
+      // Every copy control must expose an accessible name
+      copyButtons.forEach(button => {
+        const accessibleName =
+          button.getAttribute('aria-label') ||
+          button.getAttribute('title') ||
+          button.textContent?.trim();
+        expect(accessibleName).toBeTruthy();
+      });
+
+      // No control should opt into a positive tabIndex
+      copyButtons.forEach(button => {
+        const tabIndex = button.getAttribute('tabindex');
+        expect(tabIndex === null || Number(tabIndex) <= 0).toBe(true);
+      });
+
+      // Focus order follows endpoint, request, response, cURL
+      const expectedOrder = [
+        /endpoint/i,
+        /request/i,
+        /response/i,
+        /curl/i,
+      ];
+
+      expectedOrder.forEach((pattern, index) => {
+        const button = copyButtons[index];
+        const label = [
+          button.getAttribute('aria-label'),
+          button.getAttribute('title'),
+          button.textContent,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        expect(label).toMatch(pattern);
+      });
+
+      // Simulate tabbing through the controls in DOM order
+      copyButtons[0].focus();
+      expect(document.activeElement).toBe(copyButtons[0]);
+      copyButtons[1].focus();
+      expect(document.activeElement).toBe(copyButtons[1]);
+      copyButtons[2].focus();
+      expect(document.activeElement).toBe(copyButtons[2]);
+      copyButtons[3].focus();
+      expect(document.activeElement).toBe(copyButtons[3]);
+    });
   });
 
   describe('Edge Cases', () => {

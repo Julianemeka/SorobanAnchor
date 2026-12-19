@@ -176,6 +176,24 @@ describe("JsonViewer", () => {
     expect(matchBadge).toBeTruthy();
   });
 
+  test("shows a clear empty-state message when search has no matches", async () => {
+    render(<JsonViewer data={flatObject} defaultExpandDepth={2} searchable />);
+    const searchInput = screen.getByPlaceholderText(/Search/);
+
+    // A matching query still highlights results
+    await user.type(searchInput, "Alice");
+    expect(
+      document.querySelector('span[style*="color: rgb(249, 115, 22)"]')
+    ).toBeTruthy();
+
+    // A non-matching query renders an accessible empty-state message
+    await user.clear(searchInput);
+    await user.type(searchInput, "nonexistent-key-xyz");
+    const status = screen.getByRole("status");
+    expect(status).toBeInTheDocument();
+    expect(status).toHaveTextContent(/no match/i);
+  });
+
   test("switches between tree and raw mode", async () => {
     render(<JsonViewer data={flatObject} defaultMode="tree" />);
     const rawBtn = screen.getByText("raw");

@@ -56,16 +56,22 @@ export const ApiRequestPanel: React.FC<ApiRequestPanelProps> = ({
     }
   };
 
-  const CopyButton: React.FC<{ text: string; section: string }> = ({ text, section }) => (
+  const CopyButton: React.FC<{ text: string; section: string; label: string }> = ({
+    text,
+    section,
+    label,
+  }) => (
     <button
+      type="button"
       className="copy-button"
       onClick={() => copyToClipboard(text, section)}
       title={`Copy ${section}`}
+      aria-label={copiedSection === section ? `${label} copied` : `Copy ${label}`}
     >
       {copiedSection === section ? (
-        <span className="copy-icon">✓</span>
+        <span className="copy-icon" aria-hidden="true">✓</span>
       ) : (
-        <span className="copy-icon">📋</span>
+        <span className="copy-icon" aria-hidden="true">📋</span>
       )}
     </button>
   );
@@ -82,7 +88,7 @@ export const ApiRequestPanel: React.FC<ApiRequestPanelProps> = ({
         </div>
         <div className="section-content">
           <code className="endpoint-url">{endpoint}</code>
-          <CopyButton text={endpoint} section="endpoint" />
+          <CopyButton text={endpoint} section="endpoint" label="endpoint URL" />
         </div>
       </div>
 
@@ -91,7 +97,7 @@ export const ApiRequestPanel: React.FC<ApiRequestPanelProps> = ({
         <div className="panel-section request-section">
           <div className="section-header">
             <h3>Request Body</h3>
-            <CopyButton text={formatJson(requestBody)} section="request" />
+            <CopyButton text={formatJson(requestBody)} section="request" label="request body" />
           </div>
           <div className="section-content">
             <pre className="code-block">
@@ -105,7 +111,9 @@ export const ApiRequestPanel: React.FC<ApiRequestPanelProps> = ({
       <div className="panel-section response-section">
         <div className="section-header">
           <h3>Response</h3>
-          {response && <CopyButton text={formatJson(response)} section="response" />}
+          {response && (
+            <CopyButton text={formatJson(response)} section="response" label="response body" />
+          )}
         </div>
         <div className="section-content">
           {isLoading ? (
@@ -135,7 +143,7 @@ export const ApiRequestPanel: React.FC<ApiRequestPanelProps> = ({
       <div className="panel-section curl-section">
         <div className="section-header">
           <h3>cURL Command</h3>
-          <CopyButton text={generateCurl()} section="curl" />
+          <CopyButton text={generateCurl()} section="curl" label="cURL command" />
         </div>
         <div className="section-content">
           <pre className="code-block curl-block">

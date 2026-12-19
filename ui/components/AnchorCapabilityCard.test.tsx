@@ -215,6 +215,19 @@ describe("AnchorCapabilityCard", () => {
     expect(screen.getByText("0 assets")).toBeInTheDocument();
   });
 
+  test("renders empty-state variant explaining missing metadata without tab controls", () => {
+    render(<AnchorCapabilityCard {...baseProps} assets={[]} />);
+    // Explanatory empty-state message is exposed to assistive tech
+    const status = screen.getByRole("status");
+    expect(status).toBeInTheDocument();
+    expect(status).toHaveTextContent(/no asset metadata/i);
+    // Tab controls should not be rendered when there is nothing to inspect
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(screen.queryByText("Fees")).not.toBeInTheDocument();
+    expect(screen.queryByText("Limits")).not.toBeInTheDocument();
+    expect(screen.queryByText("KYC")).not.toBeInTheDocument();
+  });
+
   test("switches between assets via asset strip", () => {
     render(
       <AnchorCapabilityCard

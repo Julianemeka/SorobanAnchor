@@ -147,6 +147,13 @@
   transform: translateY(0);
 }
 
+.copy-button:focus-visible,
+.disclosure-button:focus-visible,
+.tab-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
 .copy-icon {
   font-size: 16px;
 }
@@ -282,5 +289,11 @@
 
   .empty-state {
     color: #6b7280;
+  }
+
+  .copy-button:focus-visible,
+  .disclosure-button:focus-visible,
+  .tab-button:focus-visible {
+    outline-color: #93c5fd;
   }
 }
